@@ -9,6 +9,16 @@
 
 ---
 
+## 获取
+
+```bash
+git clone https://github.com/gegu6705-lab/resume-auto-filler.git
+```
+
+不用 git 的话，在[仓库页](https://github.com/gegu6705-lab/resume-auto-filler)点 **Code → Download ZIP** 解压。
+
+> 解压后会多一层目录，`chrome://extensions` 里要选**包含 `manifest.json` 的那一层**，不是外层。
+
 ## 安装
 
 1. 打开 Chrome，地址栏输入 `chrome://extensions`
