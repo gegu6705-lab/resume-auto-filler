@@ -1,0 +1,15 @@
+# 逆向分析报告只保留在本地，不随仓库发布
+docs/逆向分析报告.md
+
+# 发布产物
+dist/
+release/
+*.zip
+*.crx
+*.pem
+
+# 依赖与噪音
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>简历自动填写助手 · 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="logo">简</span>
+      <div>
+        <h1>简历自动填写助手</h1>
+        <p>数据只存在本机浏览器里，不会上传到任何服务器</p>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button id="btn-import" class="btn ghost">导入 JSON</button>
+      <button id="btn-export" class="btn ghost">导出备份</button>
+      <button id="btn-parse" class="btn ghost ai">粘贴简历自动识别</button>
+      <span id="saved" class="saved">已保存</span>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="resume">简历数据</button>
+    <button class="tab" data-tab="ai">AI 设置</button>
+    <button class="tab" data-tab="help">怎么用</button>
+  </nav>
+
+  <!-- ==================== 简历数据 ==================== -->
+  <section id="tab-resume" class="panel active">
+    <div class="layout">
+      <aside id="modlist" class="modlist"></aside>
+      <main id="modbody" class="modbody"></main>
+    </div>
+  </section>
+
+  <!-- ==================== AI 设置 ==================== -->
+  <section id="tab-ai" class="panel">
+    <div class="form">
+      <div class="notice">
+        这个插件<b>没有账号、没有登录、没有次数限制</b>。
+        AI 功能直接调你填的那家厂商接口 —— 用你自己的 Key，能用多少由你的额度决定。
+        不填也能用：<b>本地同义词匹配</b>覆盖绝大多数常见招聘表单，零成本。
+      </div>
+
+      <div class="field">
+        <label>服务商</label>
+        <select id="ai-provider"></select>
+        <small id="ai-note"></small>
+      </div>
+
+      <div class="field">
+        <label>API 地址 <span class="opt">(Base URL)</span></label>
+        <input id="ai-base" type="text" placeholder="https://api.deepseek.com/v1" />
+      </div>
+
+      <div class="field">
+        <label>模型</label>
+        <input id="ai-model" type="text" list="ai-models" placeholder="deepseek-chat" />
+        <datalist id="ai-models"></datalist>
+      </div>
+
+      <div class="field">
+        <label>API Key</label>
+        <input id="ai-key" type="password" placeholder="sk-..." />
+        <small>存在本机 chrome.storage.local，导出备份时会自动剔除。</small>
+      </div>
+
+      <div class="actions">
+        <button id="btn-test" class="btn primary">测试连通性</button>
+        <button id="btn-save-ai" class="btn dark">保存</button>
+      </div>
+      <div id="ai-result" class="result hidden"></div>
+
+      <div class="stats">
+        <div class="row"><span>累计 AI 调用</span><b id="st-total">0</b></div>
+        <div class="row"><span>字段匹配</span><b id="st-match">0</b></div>
+        <div class="row"><span>内容生成</span><b id="st-compose">0</b></div>
+        <div class="row"><span>简历解析</span><b id="st-parse">0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 帮助 ==================== -->
+  <section id="tab-help" class="panel">
+    <div class="form help">
+      <h2>工作原理</h2>
+      <ol>
+        <li><b>扫描</b>：注入页面后遍历 <code>input / select / textarea / contenteditable</code>，以及 Ant Design、Element UI、Arco、iView、layui、select2 等自定义控件外壳，过滤掉隐藏、禁用、搜索框、验证码。</li>
+        <li><b>提取标签</b>：按 <code>aria-label</code> → <code>label[for]</code> → 包裹 label → 表单项容器文本 → 表格左邻格 → 前兄弟文本 → placeholder → name 的顺序逐级兜底，并记录段落标题用于消歧（"开始时间" 在教育段和在项目段含义不同）。</li>
+        <li><b>本地匹配</b>：拿标签跟内置同义词词典打分（完全相等 &gt; 后缀 &gt; 包含 &gt; placeholder &gt; name），叠加段落加成和控件类型加成。这一步<b>不走网络</b>。</li>
+        <li><b>写入</b>：用 HTMLInputElement 原型上的原生 value setter 赋值，再派发 <code>input / change / blur</code> —— React、Vue 的受控组件都认这套。下拉、级联、日期、富文本走点击式适配。</li>
+        <li><b>回读校验</b>：写完后读回来比对，一致标绿、不一致标黄、失败标红。</li>
+      </ol>
+
+      <h2>AI 用在哪</h2>
+      <ul>
+        <li><b>补匹配</b>：本地词典没覆盖的生僻标签（比如某些自研系统叫「最高学位类别」），把字段结构丢给模型判断映射关系。</li>
+        <li><b>开放题生成</b>：自我介绍、为什么选我们之类的问答题，基于你的简历生成回答。</li>
+        <li><b>简历解析</b>：把粘贴的一大段简历原文整理成结构化数据。</li>
+      </ul>
+      <p class="muted">发送前会对简历值做截断（最多 24 字），不发送整页 HTML，只发字段结构。</p>
+
+      <h2>常见问题</h2>
+      <dl>
+        <dt>扫不到字段？</dt>
+        <dd>很多招聘页是异步渲染的。点「扫描表单」重新扫一次，或先滚动页面让表单加载出来。</dd>
+        <dt>填进去了但页面提示必填？</dt>
+        <dd>多半是自定义下拉/日期控件。面板里标黄的项点一下可以定位过去手动补一下。</dd>
+        <dt>能不能不配 AI？</dt>
+        <dd>能。本地匹配是主力，AI 只是兜底。</dd>
+        <dt>换电脑怎么迁移？</dt>
+        <dd>「导出备份」下载 JSON，新机器上「导入 JSON」。API Key 不会被导出。</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 粘贴解析弹层 -->
+  <div id="parse-modal" class="modal hidden">
+    <div class="modal-box">
+      <h3>粘贴简历原文，自动整理成结构化数据</h3>
+      <textarea id="parse-text" placeholder="把简历全文粘贴进来（支持 Word / 网页 / PDF 复制出来的文本）"></textarea>
+      <div class="modal-actions">
+        <button id="parse-cancel" class="btn ghost">取消</button>
+        <button id="parse-run" class="btn ai">识别并覆盖</button>
+      </div>
+      <div id="parse-status" class="result hidden"></div>
+    </div>
+  </div>
+
+  <script src="../lib/util.js"></script>
+  <script src="../lib/schema.js"></script>
+  <script src="../lib/llm.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

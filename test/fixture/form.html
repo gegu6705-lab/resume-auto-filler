@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>仿真招聘表单 - 简历自动填写助手测试</title>
+<style>
+  body { font: 14px/1.6 -apple-system, "Microsoft YaHei", sans-serif; max-width: 900px; margin: 24px auto; color:#0f172a; }
+  h2 { font-size: 15px; margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e5e7eb; }
+  .row { margin-bottom: 12px; }
+  label { display:inline-block; min-width:120px; color:#475569; }
+  input[type=text], input[type=date], input[type=month], select, textarea {
+    padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; width: 240px;
+  }
+  textarea { width: 100%; height: 80px; }
+  table td { padding: 6px 10px; border: 1px solid #e5e7eb; }
+  /* Ant Design 风格自定义下拉 */
+  .ant-select { display:inline-block; width: 240px; border:1px solid #cbd5e1; border-radius:6px; padding:5px 9px; background:#fff; cursor:pointer; }
+  .ant-select input { border:none; outline:none; width:100%; font:inherit; background:transparent; }
+  .ant-select-dropdown { display:none; position:absolute; z-index:9999; background:#fff; border:1px solid #e5e7eb; border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.12); max-height:200px; overflow:auto; width:240px; }
+  .ant-select-dropdown.open { display:block; }
+  .ant-select-item-option { padding:6px 10px; cursor:pointer; }
+  .ant-select-item-option:hover { background:#eff6ff; }
+</style>
+</head>
+<body>
+
+<h2>一、基本信息（label[for] 写法）</h2>
+<div class="row"><label for="f-name">姓名</label><input id="f-name" type="text" name="name" /></div>
+<div class="row"><label for="f-phone">联系电话</label><input id="f-phone" type="text" name="mobile" /></div>
+<div class="row"><label for="f-email">电子邮箱</label><input id="f-email" type="text" name="email" /></div>
+<div class="row"><label for="f-birth">出生日期</label><input id="f-birth" type="date" name="birthday" /></div>
+
+<h2>二、受控组件模拟（React value tracker 行为）</h2>
+<div class="row"><label for="f-wechat">微信号</label><input id="f-wechat" type="text" name="wechat" /></div>
+<div class="row"><label for="f-qq">QQ号</label><input id="f-qq" type="text" name="qq" /></div>
+<script>
+  // 模拟 React 对受控 input 的处理：实例上的 value setter 只更新内部 tracker，
+  // 不写 DOM。只有走原生原型 setter 才能真正改到值。
+  ['f-wechat', 'f-qq'].forEach(function (id) {
+    var el = document.getElementById(id);
+    var proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    var tracked = '';
+    Object.defineProperty(el, 'value', {
+      configurable: true,
+      get: function () { return proto.get.call(el); },
+      set: function (v) { tracked = v; window.__rafDirectSet = true; },
+    });
+  });
+</script>
+
+<h2>三、表格布局（左邻单元格做标签）</h2>
+<table>
+  <tr><td>毕业院校</td><td><input type="text" name="schoolName" /></td>
+      <td>所学专业</td><td><input type="text" name="majorName" /></td></tr>
+  <tr><td>所属部门</td><td><input type="text" name="dept" /></td>
+      <td>职位名称</td><td><input type="text" name="jobTitle" /></td></tr>
+</table>
+
+<h2>四、表单项容器 + 前后兄弟（自研系统常见）</h2>
+<div class="form-item"><span class="label">公司名称</span><input type="text" name="company" /></div>
+<div class="form-item"><span class="label">期望职位</span><input type="text" name="expectJob" /></div>
+<div class="form-item"><span class="label">期望工作地点</span><input type="text" name="expectCity" /></div>
+<div class="form-item"><span class="label">政治面貌</span><input type="text" name="political" /></div>
+
+<h2>五、原生下拉 / 单选 / 多行</h2>
+<div class="row">
+  <label for="f-degree">最高学历</label>
+  <select id="f-degree" name="degree">
+    <option value="">请选择</option>
+    <option>大专</option><option>本科</option><option>硕士</option><option>博士</option>
+  </select>
+</div>
+<div class="row">
+  <span style="display:inline-block;min-width:120px;color:#475569">性别</span>
+  <label><input type="radio" name="gender" value="male" /> 男</label>
+  <label><input type="radio" name="gender" value="female" /> 女</label>
+</div>
+<div class="row">
+  <label for="f-intro">自我评价</label>
+  <textarea id="f-intro" name="selfIntro"></textarea>
+</div>
+
+<h2>六、Ant Design 风格自定义下拉（点击型）</h2>
+<div class="row">
+  <span id="lb-city" style="display:inline-block;min-width:120px;color:#475569">期望行业</span>
+  <div class="ant-select" id="sel-city" role="combobox" tabindex="0">
+    <input type="text" readonly placeholder="请选择行业" />
+  </div>
+  <div class="ant-select-dropdown" id="dd-city">
+    <div class="ant-select-item-option" role="option">城市规划</div>
+    <div class="ant-select-item-option" role="option">室内设计</div>
+    <div class="ant-select-item-option" role="option">建筑设计</div>
+    <div class="ant-select-item-option" role="option">房地产开发</div>
+    <div class="ant-select-item-option" role="option">工程咨询</div>
+  </div>
+</div>
+<script>
+  var sel = document.getElementById('sel-city');
+  var dd = document.getElementById('dd-city');
+  sel.addEventListener('click', function () {
+    dd.classList.add('open');
+    var r = sel.getBoundingClientRect();
+    dd.style.left = r.left + 'px';
+    dd.style.top = (r.bottom + 4) + 'px';
+  });
+  dd.querySelectorAll('.ant-select-item-option').forEach(function (o) {
+    o.addEventListener('click', function () {
+      sel.querySelector('input').value = o.textContent;
+      sel.setAttribute('data-value', o.textContent);
+      dd.classList.remove('open');
+      sel.querySelector('input').dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+  document.addEventListener('mousedown', function (e) {
+    if (!sel.contains(e.target) && !dd.contains(e.target)) dd.classList.remove('open');
+  });
+</script>
+
+<h2>七、年月输入 + 噪音项</h2>
+<div class="row"><label for="f-enroll">入学时间</label><input id="f-enroll" type="month" name="enrollDate" /></div>
+<div class="row"><label for="f-grad">毕业时间</label><input id="f-grad" type="month" name="gradDate" /></div>
+<div class="row"><label for="f-gpa">GPA</label><input id="f-gpa" type="text" name="gpa" placeholder="平均绩点" /></div>
+<div class="row"><input id="f-search" type="text" name="keyword" placeholder="搜索职位关键词" /></div>
+<div class="row"><input id="f-captcha" type="text" name="captcha" placeholder="请输入验证码" /></div>
+<div class="row"><label for="f-ref">推荐码</label><input id="f-ref" type="text" name="referralCode" placeholder="选填" /></div>
+<div class="row"><label><input type="checkbox" name="agree" id="f-agree" /> 我已阅读并同意《隐私政策》</label></div>
+
+<script>
+  window.__rafDirectSet = false;
+  // 记录所有事件，便于断言
+  window.__rafEvents = [];
+  ['input', 'change'].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      if (e.target && e.target.tagName) window.__rafEvents.push(t + ':' + (e.target.id || e.target.name || ''));
+    }, true);
+  });
+</script>
+</body>
+</html>

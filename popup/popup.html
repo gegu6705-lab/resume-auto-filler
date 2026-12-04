@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>简历自动填写助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="logo">简</span>
+        <div>
+          <h1>简历自动填写助手</h1>
+          <p id="site">—</p>
+        </div>
+      </div>
+    </header>
+
+    <div id="status" class="status">
+      <div class="stat"><b id="s-fields">0</b><span>识别字段</span></div>
+      <div class="stat"><b id="s-match">0</b><span>已匹配</span></div>
+      <div class="stat"><b id="s-fill">0</b><span>已填写</span></div>
+    </div>
+
+    <div id="tip" class="tip hidden"></div>
+
+    <div class="actions">
+      <button id="btn-scan" class="btn ghost">扫描表单</button>
+      <button id="btn-fill" class="btn primary">一键填写</button>
+    </div>
+    <div class="actions">
+      <button id="btn-ai" class="btn ai">AI 补匹配</button>
+      <button id="btn-panel" class="btn ghost">页面面板</button>
+    </div>
+
+    <div class="meta">
+      <div class="row">
+        <span>简历完整度</span>
+        <span id="completeness" class="val">—</span>
+      </div>
+      <div class="bar"><i id="bar" style="width:0%"></i></div>
+      <div class="row">
+        <span>AI 服务商</span>
+        <span id="ai-provider" class="val">未配置</span>
+      </div>
+      <div class="row">
+        <span>AI 累计调用</span>
+        <span id="ai-count" class="val">0</span>
+      </div>
+    </div>
+
+    <button id="btn-options" class="btn wide">填写简历 / 设置</button>
+
+    <footer>
+      本地匹配不消耗任何额度 · 无登录 · 无次数限制 · 数据只存本机
+    </footer>
+  </div>
+  <script src="../lib/util.js"></script>
+  <script src="../lib/schema.js"></script>
+  <script src="../lib/llm.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

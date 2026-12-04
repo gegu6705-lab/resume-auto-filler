@@ -1,0 +1,234 @@
+/* 高亮标记 —— 写在页面里，尽量不污染宿主样式 */
+.raf-ok {
+  outline: 2px solid #16a34a !important;
+  outline-offset: 1px !important;
+  border-radius: 3px !important;
+  background-color: rgba(22, 163, 74, 0.07) !important;
+  transition: outline-color 0.2s;
+}
+.raf-partial {
+  outline: 2px dashed #f59e0b !important;
+  outline-offset: 1px !important;
+  border-radius: 3px !important;
+  background-color: rgba(245, 158, 11, 0.07) !important;
+}
+.raf-fail {
+  outline: 2px dashed #ef4444 !important;
+  outline-offset: 1px !important;
+  border-radius: 3px !important;
+  background-color: rgba(239, 68, 68, 0.06) !important;
+}
+.raf-target {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15) !important;
+}
+
+/* ============ 悬浮面板 ============ */
+#raf-autofill-panel {
+  position: fixed !important;
+  right: 18px !important;
+  bottom: 18px !important;
+  z-index: 2147483000 !important;
+  width: 320px;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #1f2937 !important;
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  overflow: hidden;
+  text-align: left !important;
+  direction: ltr !important;
+}
+
+#raf-autofill-panel * {
+  box-sizing: border-box !important;
+  font-family: inherit !important;
+  letter-spacing: normal !important;
+}
+
+.raf-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  cursor: move;
+  user-select: none;
+}
+.raf-head .raf-title {
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  color: #0f172a !important;
+  flex: 1;
+}
+.raf-head .raf-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a !important;
+}
+.raf-iconbtn {
+  border: none !important;
+  background: transparent !important;
+  color: #64748b !important;
+  cursor: pointer !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  padding: 2px 5px !important;
+  border-radius: 5px !important;
+}
+.raf-iconbtn:hover { background: #e2e8f0 !important; color: #0f172a !important; }
+
+.raf-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.raf-stat {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.raf-chip {
+  flex: 1;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 8px !important;
+  background: #f1f5f9 !important;
+  font-size: 11px !important;
+  color: #475569 !important;
+}
+.raf-chip b {
+  display: block !important;
+  font-size: 17px !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+.raf-chip.green b { color: #16a34a !important; }
+.raf-chip.amber b { color: #d97706 !important; }
+.raf-chip.red b { color: #dc2626 !important; }
+
+.raf-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.raf-btn {
+  flex: 1;
+  padding: 8px 10px !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: filter 0.15s;
+  color: #fff !important;
+}
+.raf-btn:hover { filter: brightness(0.94); }
+.raf-btn:disabled { opacity: 0.5 !important; cursor: not-allowed !important; }
+.raf-btn.primary { background: #2563eb !important; }
+.raf-btn.ghost {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  font-weight: 500 !important;
+}
+.raf-btn.ai { background: #7c3aed !important; }
+.raf-btn.warn { background: #f59e0b !important; color: #fff !important; }
+
+.raf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.raf-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  cursor: pointer;
+}
+.raf-row:hover { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+.raf-row .raf-dot2 {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: #94a3b8 !important;
+}
+.raf-row.ok .raf-dot2 { background: #16a34a !important; }
+.raf-row.partial .raf-dot2 { background: #f59e0b !important; }
+.raf-row.fail .raf-dot2 { background: #ef4444 !important; }
+.raf-row .raf-lbl {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px !important;
+  color: #334155 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.raf-row .raf-lbl i {
+  display: block !important;
+  font-style: normal !important;
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+}
+.raf-row .raf-val {
+  max-width: 130px;
+  font-size: 11px !important;
+  color: #16a34a !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raf-hint {
+  font-size: 11px !important;
+  color: #94a3b8 !important;
+  padding: 6px 2px 0;
+  line-height: 1.6 !important;
+}
+.raf-empty {
+  text-align: center;
+  padding: 22px 10px;
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+}
+.raf-progress {
+  height: 4px;
+  background: #e2e8f0 !important;
+  border-radius: 2px !important;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.raf-progress > i {
+  display: block !important;
+  height: 100% !important;
+  background: #2563eb !important;
+  width: 0%;
+  transition: width 0.2s;
+}
+.raf-mini {
+  padding: 8px 10px;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  color: #1e40af !important;
+  margin-bottom: 8px;
+  line-height: 1.6 !important;
+}
